@@ -23,7 +23,7 @@ public class Main {     // the starting point that allows us to run the program
             System.out.println("\nRemoving passenger ID " + removeId + ": Not found.");
         }
 
-        int searchId = 104;     // Check whether passenger number 104 is on the list or not.
+        int searchId = 104;     // Let's check whether the passenger number is on the list or not.
         Passenger found = passengerList.findPassenger(searchId);
         System.out.println("\n Searching for passenger ID " + searchId + ":");
         if (found != null) {
