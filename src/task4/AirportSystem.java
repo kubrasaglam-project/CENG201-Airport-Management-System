@@ -7,7 +7,7 @@ import task2.BoardingRequest;
 import task3.BoardingRecord;
 import task3.BoardingStack;
 
-// This system class mixed passenger list, queue, and stack
+//This system class mixed passenger list,queue and stack.
 public class AirportSystem {
     // We hold all of them with private.
     private PassengerList passengerList;
@@ -32,8 +32,8 @@ public class AirportSystem {
         passengerArray = bigger;
     }
 
-    // We should add a new passenger to both the list and the array
-    public boolean registerPassenger(Passenger passenger) {
+    //We should add a new passenger to both the list and the array.
+    public boolean addPassenger(Passenger passenger) {
         if (passenger == null) {
             return false;
         }
@@ -53,7 +53,7 @@ public class AirportSystem {
         return true;
     }
 
-    // Deletes passenger by ID if found
+    //Deletes passenger by ID if found.
     public boolean removePassenger(int passengerId) {
         boolean removed = passengerList.removePassenger(passengerId);
         if (!removed) {
@@ -73,30 +73,42 @@ public class AirportSystem {
         return true;
     }
 
-    // Look at a passenger in passengerList
+    //Look at a passenger in passangerList
     public Passenger findPassenger(int passengerId) {
         return passengerList.findPassenger(passengerId);
     }
 
-    // Let's chech the passenger and flight then add a request to the queue
-    public boolean submitBoardingRequest(int passengerId, String flightNumber, long requestTime) {
-        Passenger passenger = passengerList.findPassenger(passengerId);
+    //Let's check the passenger and flight then add a request to the queue.
+    public boolean addBoardingRequest(BoardingRequest request) {
+        if (request == null) {
+            return false;
+        }
+        Passenger passenger = passengerList.findPassenger(request.getPassengerId());
         if (passenger == null) {
-            System.out.println("Request rejected: Passenger ID " + passengerId + " not found.");
+            System.out.println("Request rejected: Passenger ID " + request.getPassengerId() + " not found.");
             return false;
         }
 
-        if (flightNumber == null || !passenger.getFlightNumber().equalsIgnoreCase(flightNumber)) {
-            System.out.println("Request rejected: Flight mismatch for ID " + passengerId +
+        if (request.getFlightNumber() == null ||
+                !passenger.getFlightNumber().equalsIgnoreCase(request.getFlightNumber())) {
+            System.out.println("Request rejected: Flight mismatch for ID " + request.getPassengerId() +
                     " (expected " + passenger.getFlightNumber() + ").");
             return false;
         }
 
-        boardingQueue.enqueue(new BoardingRequest(passengerId, passenger.getFlightNumber(), requestTime));
+        boardingQueue.enqueue(request);
         return true;
     }
 
-    public BoardingRecord processNextBoarding() {
+    public boolean addBoardingRecord(BoardingRecord record) {
+        if (record == null) {
+            return false;
+        }
+        boardingStack.push(record);
+        return true;
+    }
+
+    public BoardingRecord processBoardingRequest() {
         BoardingRequest request = boardingQueue.dequeue();
         if (request == null) {
             System.out.println("No boarding requests waiting in the queue.");
@@ -112,7 +124,7 @@ public class AirportSystem {
         return record;
     }
 
-    // It pops and return the most recent boarding record
+    //It pops and return the most recent boarding record.
     public BoardingRecord undoLastBoarding() {
         BoardingRecord undone = boardingStack.pop();
         if (undone == null) {
@@ -122,7 +134,7 @@ public class AirportSystem {
         return undone;
     }
 
-    //We convert the ticket class into a numerical priority
+    //We convert the ticket class into a numerical priority.
     private int getClassPriority(String ticketClass) {
         if (ticketClass == null) {
             return 4;
@@ -137,7 +149,7 @@ public class AirportSystem {
         return 4;
     }
 
-    // comparing the priorities of two passengers
+    // Comparing the priorities of two passenger.
     private boolean shouldComeBefore(Passenger a, Passenger b) {
         int priorityA = getClassPriority(a.getTicketClass());
         int priorityB = getClassPriority(b.getTicketClass());
@@ -172,7 +184,7 @@ public class AirportSystem {
         passengerList.printList();
     }
 
-    // Prints passengers sorted by their ticket class
+    // Prints passenger sorted by their ticket class.
     public void printSortedPassengers() {
         if (passengerCount == 0) {
             System.out.println("No passengers registered.");
@@ -199,5 +211,19 @@ public class AirportSystem {
 
     public BoardingRecord peekLastBoarding() {
         return boardingStack.peek();
+    }
+
+    public void printSystemState() {
+        System.out.println("\n Passenger List (Insertion Order) ");
+        printPassengers();
+
+        System.out.println("\n Boarding Queue (" + getQueueSize() + " Waiting) ");
+        printBoardingQueue();
+
+        System.out.println("\n Boarding History Stack (Top First) ");
+        printBoardingHistory();
+
+        System.out.println("\n Sorted Passengers (First -> Business -> Economy, then Group) ");
+        printSortedPassengers();
     }
 }
